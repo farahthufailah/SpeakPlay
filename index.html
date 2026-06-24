@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeakPlay - Cloud Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'star-dark': '#191939',
+                        'star-night': '#1B3A68',
+                        'star-moon': '#ECB44D',
+                        'star-sky': '#6FB8E6',
+                        'star-light': '#F2E199',
+                    },
+                    fontFamily: { 'sans': ['Nunito', 'sans-serif'] }
+                }
+            }
+        }
+        
+        function findMascotImage(imgElement) {
+            if (!imgElement.dataset.tried) {
+                imgElement.dataset.tried = 1;
+                imgElement.src = "mascot star.jpeg.jpeg";
+            } else if (imgElement.dataset.tried == 1) {
+                imgElement.dataset.tried = 2;
+                imgElement.src = "mascot star.jpg";
+            } else if (imgElement.dataset.tried == 2) {
+                imgElement.dataset.tried = 3;
+                imgElement.src = "mascot star.jpeg.jpg";
+            } else if (imgElement.dataset.tried == 3) {
+                imgElement.dataset.tried = 4;
+                imgElement.src = "mascot star.png";
+            } else {
+                imgElement.src = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI0YyRTE5OSIgc3Ryb2tlPSIjRUNCNDREIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDJsMy4wOSA2LjI2TDIyIDkuMjdsLTUgNC44NyAxLjE4IDYuODhMMTIgMTcuNzdsLTYuMTggMy4yNUw3IDE0LjE0IDIgOS4yN2w2LjkxLTEuMDFMMTIgMnoiLz48L3N2Zz4=";
+                imgElement.onerror = null;
+                imgElement.classList.remove('object-cover');
+                imgElement.classList.add('object-contain'); 
+            }
+        }
+    </script>
+
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #191939; border-radius: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #6FB8E6; border-radius: 8px; opacity: 0.5; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #ECB44D; }
+
+        .driver-popover { background-color: #1B3A68 !important; color: #F2E199 !important; border: 3px solid #6FB8E6 !important; border-radius: 20px !important; box-shadow: 0 10px 25px rgba(25, 25, 57, 0.5) !important; }
+        .driver-popover-title { color: #ECB44D !important; font-size: 20px !important; font-weight: 900 !important; font-family: 'Nunito', sans-serif !important; }
+        .driver-popover-description { color: #F2E199 !important; font-size: 15px !important; font-family: 'Nunito', sans-serif !important; }
+        .driver-popover-next-btn, .driver-popover-prev-btn { background-color: #ECB44D !important; color: #191939 !important; border: none !important; border-radius: 10px !important; font-weight: 800 !important; font-family: 'Nunito', sans-serif !important;}
+        .driver-popover-close-btn { color: #6FB8E6 !important; }
+        
+        .mascot-bounce { animation: bounce-slight 3s infinite ease-in-out; }
+        @keyframes bounce-slight { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        
+        .recording-pulse { animation: record-pulse 1.5s infinite; }
+        @keyframes record-pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        
+        audio { height: 35px; border-radius: 12px; outline: none; }
+        audio::-webkit-media-controls-panel { background-color: #6FB8E6; }
+    </style>
+</head>
+<body class="bg-star-dark text-star-light font-sans min-h-screen selection:bg-star-moon selection:text-star-dark">
+
+    <!-- ========================================== -->
+    <!--            GATEWAY SCREEN (LOGIN)          -->
+    <!-- ========================================== -->
+    <div id="gate-screen" class="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-b from-star-night to-star-dark relative overflow-hidden">
+        
+        <i class="fa-solid fa-star absolute top-10 left-10 text-star-light/20 text-3xl animate-pulse"></i>
+        <i class="fa-solid fa-star absolute bottom-20 right-20 text-star-moon/30 text-5xl animate-pulse" style="animation-delay: 1s;"></i>
+
+        <div class="max-w-md w-full bg-star-night/90 border-4 border-star-sky/50 p-8 rounded-[2.5rem] shadow-2xl space-y-6 text-center backdrop-blur-sm z-10">
+            
+            <div class="w-36 h-36 mx-auto mascot-bounce flex items-center justify-center drop-shadow-2xl">
+                <img src="mascot star.jpeg" alt="Star Mascot" class="w-full h-full object-contain drop-shadow-xl" onerror="findMascotImage(this)">
+            </div>
+            
+            <div>
+                <h1 class="text-3xl font-black tracking-wider text-star-moon drop-shadow-md">SPEAKPLAY</h1>
+                <p class="text-xs text-star-sky font-bold mt-1 tracking-widest"><i class="fa-solid fa-cloud mr-1"></i> CLOUD CONNECTED</p>
+            </div>
+
+            <div class="space-y-4 pt-2">
+                <div class="text-left bg-star-dark/50 p-5 rounded-3xl border-2 border-star-sky/30">
+                    <label class="text-sm font-black text-star-moon tracking-wider mb-2 block"><i class="fa-solid fa-child-reaching mr-1"></i> LOGIN AS STUDENT</label>
+                    <select id="student-login-select" class="w-full bg-star-night border-2 border-star-sky/50 rounded-2xl p-3 text-sm text-star-light focus:outline-none focus:border-star-moon mb-3 cursor-pointer shadow-inner">
+                        <option>Connecting to Cloud...</option>
+                    </select>
+                    <button type="button" onclick="loginAsStudent()" class="w-full bg-star-moon hover:bg-yellow-400 text-star-dark font-black text-sm py-3 rounded-2xl transition-all cursor-pointer shadow-lg hover:-translate-y-1">
+                        Start Learning
+                    </button>
+                </div>
+
+                <div class="text-left bg-star-dark/50 p-5 rounded-3xl border-2 border-star-sky/30">
+                    <label class="text-sm font-black text-star-sky tracking-wider mb-2 block"><i class="fa-solid fa-chalkboard-user mr-1"></i> LOGIN AS TEACHER</label>
+                    <button type="button" onclick="promptTeacherLogin()" class="w-full bg-star-sky hover:bg-blue-400 text-star-dark font-black text-sm py-3 px-4 rounded-2xl shadow-lg transition-all cursor-pointer hover:-translate-y-1">
+                        Enter Teacher Dashboard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!--         MAIN LAYOUT (DASHBOARDS)           -->
+    <!-- ========================================== -->
+    <div id="main-interface" class="hidden">
+        <header class="bg-star-night border-b-4 border-star-sky/30 sticky top-0 z-50 shadow-md">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <img src="mascot star.jpeg" alt="Logo" class="w-12 h-12 object-contain drop-shadow-lg" onerror="findMascotImage(this)">
+                    <div>
+                        <h1 class="text-xl font-black tracking-wider text-star-moon">SPEAKPLAY</h1>
+                        <p id="nav-user-indicator" class="text-xs text-star-sky font-bold">Session Active</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btn-tutorial-trigger" onclick="launchTutorial()" class="bg-star-moon hover:bg-yellow-400 text-star-dark text-xs font-black px-4 py-2.5 rounded-xl transition-all cursor-pointer flex items-center gap-2 shadow-lg animate-pulse">
+                        <i class="fa-solid fa-lightbulb"></i> Tutorial
+                    </button>
+                    <button type="button" onclick="logout()" class="bg-star-dark hover:bg-star-night border-2 border-star-sky/50 text-star-light text-xs font-bold px-4 py-2.5 rounded-xl transition-all cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+            
+            <!-- STUDENT DASHBOARD -->
+            <div id="dashboard-student" class="space-y-6 hidden">
+                <div id="tour-student-intro" class="bg-star-sky/10 border-2 border-star-sky/50 p-5 rounded-2xl text-sm text-star-sky font-bold flex items-center shadow-inner">
+                    <i class="fa-solid fa-circle-info mr-3 text-2xl text-star-moon"></i> 
+                    <p>Hello, class! Below is the list of your roleplay scenarios. Look for the dialog highlighted in <span class="text-star-moon bg-star-moon/20 px-2 py-0.5 rounded-lg">bright yellow</span>, that's the role you have to play!</p>
+                </div>
+
+                <div id="student-tasks-container" class="space-y-8"></div>
+                
+                <div id="no-task-alert" class="hidden bg-star-night p-10 rounded-[2rem] border-4 border-star-sky/30 text-center text-star-sky shadow-xl">
+                    <div class="w-24 h-24 mx-auto mb-4 mascot-bounce drop-shadow-xl opacity-70">
+                        <img src="mascot star.jpeg" alt="Sleepy Star" class="w-full h-full object-contain" onerror="findMascotImage(this)">
+                    </div>
+                    <h3 class="text-xl font-black mb-1 text-star-light">No Tasks Yet</h3>
+                    <p class="font-medium">Please rest while waiting for the teacher to send your new story scenario.</p>
+                </div>
+            </div>
+
+            <!-- TEACHER DASHBOARD -->
+            <div id="dashboard-teacher" class="space-y-8 hidden">
+                <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div id="tour-teacher-create" class="bg-star-night p-6 sm:p-8 rounded-[2rem] border-4 border-star-sky/20 shadow-xl lg:col-span-2 space-y-4">
+                        <h3 class="text-xl font-black text-star-moon"><i class="fa-solid fa-pen-nib mr-2"></i>1. Design New Scenario</h3>
+                        <div class="space-y-4 mt-4">
+                            <div>
+                                <label class="block text-xs font-black text-star-sky mb-1 tracking-wider">TASK TITLE / TOPIC</label>
+                                <input type="text" id="tea-task-title" class="w-full bg-star-dark border-2 border-star-sky/40 rounded-xl p-3 text-sm text-star-light focus:outline-none focus:border-star-moon" placeholder="E.g.: Space Adventure">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-star-sky mb-1 tracking-wider">TASK INSTRUCTION</label>
+                                <input type="text" id="tea-task-instruction" class="w-full bg-star-dark border-2 border-star-sky/40 rounded-xl p-3 text-sm text-star-light focus:outline-none focus:border-star-moon" placeholder="E.g.: Read it aloud with a happy tone!">
+                            </div>
+                            <div class="border-t-2 border-star-sky/30 pt-5 mt-4">
+                                <div class="flex justify-between items-center mb-3">
+                                    <label class="text-sm font-black text-star-moon"><i class="fa-solid fa-users mr-1"></i> GROUP ROLE DISTRIBUTION:</label>
+                                    <button type="button" onclick="addRoleField()" class="bg-star-sky hover:bg-blue-400 text-star-dark text-xs font-black px-4 py-2 rounded-xl transition-all cursor-pointer shadow-md">
+                                        <i class="fa-solid fa-plus mr-1"></i> Add Role
+                                    </button>
+                                </div>
+                                <div id="dynamic-roles-container" class="space-y-4"></div>
+                            </div>
+                        </div>
+
+                        <div id="tour-teacher-assign" class="mt-8 pt-5 border-t-2 border-star-sky/30">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
+                                <label class="block text-sm font-black text-star-moon">TARGET STUDENTS:</label>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="autoAssignStudents()" class="bg-star-sky/20 hover:bg-star-sky text-star-sky hover:text-star-dark border-2 border-star-sky font-bold px-4 py-2 rounded-xl cursor-pointer transition-all text-xs">Select All</button>
+                                    <button type="button" onclick="clearAssignments()" class="bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white border-2 border-red-500 font-bold px-4 py-2 rounded-xl cursor-pointer transition-all text-xs">Clear All</button>
+                                </div>
+                            </div>
+                            <div id="teacher-student-assign-list" class="bg-star-dark border-2 border-star-sky/30 rounded-2xl p-4 max-h-56 overflow-y-auto custom-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        </div>
+
+                        <div class="flex justify-end pt-5">
+                            <button type="button" id="tour-teacher-publish" onclick="createNewTask()" class="bg-star-moon hover:bg-yellow-400 text-star-dark font-black text-sm px-8 py-4 rounded-2xl shadow-xl transition-all">
+                                <i class="fa-solid fa-paper-plane mr-2"></i> Send to Class
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-star-night p-6 rounded-[2rem] border-4 border-star-sky/20 shadow-xl flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-lg font-black mb-1 text-star-moon"><i class="fa-solid fa-list-ul mr-2"></i>Active Scenarios</h3>
+                            <div id="teacher-task-list" class="space-y-3 mt-4 max-h-72 overflow-y-auto custom-scrollbar pr-2"></div>
+                        </div>
+                        <div class="mt-6 space-y-2">
+                            <p class="text-[10px] text-star-light/60 text-center">Data is saved in the Cloud Database.</p>
+                            <button type="button" onclick="resetSystemData()" class="w-full bg-red-900/40 hover:bg-red-600 border-2 border-red-500/50 text-red-200 hover:text-white text-xs font-bold py-3 px-4 rounded-xl cursor-pointer transition-all">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Delete All Class Data
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="tour-teacher-grading" class="bg-star-night p-6 sm:p-8 rounded-[2rem] border-4 border-star-sky/20 shadow-xl">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-end gap-4 mb-6">
+                        <div>
+                            <h3 class="text-xl font-black text-star-moon mb-1"><i class="fa-solid fa-star-half-stroke mr-2"></i>Star Board (Grading)</h3>
+                        </div>
+                        <div id="tour-teacher-filter" class="w-full sm:w-72">
+                            <label class="block text-xs font-black text-star-sky mb-2 tracking-wider">FILTER SCENARIO:</label>
+                            <select id="grade-task-filter" onchange="renderGradingTable()" class="w-full bg-star-dark border-2 border-star-sky/50 rounded-xl p-3 text-sm text-star-light font-bold focus:outline-none cursor-pointer shadow-inner"></select>
+                        </div>
+                    </div>
+
+                    <div class="max-h-[500px] overflow-y-auto custom-scrollbar pr-2 border-2 border-star-sky/30 rounded-2xl bg-star-dark/30">
+                        <table class="w-full text-left text-sm border-collapse relative">
+                            <thead class="sticky top-0 bg-star-night shadow-md z-10">
+                                <tr class="text-xs font-black text-star-sky tracking-wider uppercase">
+                                    <th class="py-4 px-5 border-b-2 border-star-sky/30">Student Name</th>
+                                    <th class="py-4 px-3 border-b-2 border-star-sky/30">Role</th>
+                                    <th class="py-4 px-3 border-b-2 border-star-sky/30 w-48">Submitted Audio</th>
+                                    <th class="py-4 px-3 border-b-2 border-star-sky/30">Give Grade</th>
+                                    <th class="py-4 px-3 border-b-2 border-star-sky/30">Feedback Note</th>
+                                    <th class="py-4 px-5 border-b-2 border-star-sky/30 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacher-grading-tbody" class="divide-y divide-star-sky/10"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function playDialogAudio(btnElement) {
+            try {
+                let textToSpeak = btnElement.getAttribute('data-dialog');
+                if('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    let u = new SpeechSynthesisUtterance(textToSpeak); 
+                    u.lang = 'en-US'; 
+                    window.speechSynthesis.speak(u);
+                } else {
+                    alert("Audio system is not supported by your browser.");
+                }
+            } catch(e) {
+                console.error("Audio playback error:", e);
+            }
+        }
+    </script>
+
+    <!-- FIREBASE CLOUD SYSTEM -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Your provided Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDgyn8PpT2KcH_GngRAhCM7c3bplTJqe3Q",
+            authDomain: "speakplaybykms25.firebaseapp.com",
+            projectId: "speakplaybykms25",
+            storageBucket: "speakplaybykms25.firebasestorage.app",
+            messagingSenderId: "186649616733",
+            appId: "1:186649616733:web:d021b307a717983acb88b4"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const dbFirestore = getFirestore(app);
+        const classDocRef = doc(dbFirestore, "classData", "main");
+
+        // EXPOSE FUNCTIONS TO WINDOW
+        window.loginAsStudent = loginAsStudent;
+        window.promptTeacherLogin = promptTeacherLogin;
+        window.logout = logout;
+        window.launchTutorial = launchTutorial;
+        window.addRoleField = addRoleField;
+        window.removeRoleField = removeRoleField;
+        window.updateRoleDropdowns = updateRoleDropdowns;
+        window.autoAssignStudents = autoAssignStudents;
+        window.clearAssignments = clearAssignments;
+        window.createNewTask = createNewTask;
+        window.renderGradingTable = renderGradingTable;
+        window.submitGrade = submitGrade;
+        window.resetSystemData = resetSystemData;
+        window.toggleRecording = toggleRecording;
+        window.handleFileUpload = handleFileUpload;
+
+        const nameList = [
+            "Abiel Abba Worshipper Bangun", "Mariyah Huwaidah", "Kautsar Aliandra Rappa", 
+            "Annisa Farah Thufailah", "Sandra Dwi Aprilia", "Jauza Nawaal", "Aira Nafiah Zahira", 
+            "Faisal Bisri", "Glaudya Ghanza Ghreccillya", "Vioza Rizka", "Panji Wibhisono", 
+            "Muhammad Alfarisiy", "Hanna Sittah Kamilah", "Delshady Rachmadina", 
+            "Annisa Fitria Rachman", "Liska Febriana", "Vania Najalina Eka Putri", 
+            "Geyza Violina Ilvani", "Destryana Jassica Bira", "Khalisa Apsari Aristawati", 
+            "Aisya Zakiyah", "Meisya Kayla Pramesti", "Muthia Nur Khayra Arifin", 
+            "Shari Angelica Nababan"
+        ];
+
+        function generateInitialDB() {
+            let initialDb = { systemData: { tutorialStudentDone: false, tutorialTeacherDone: false }, tasks: [], students: {} };
+            nameList.forEach((name, index) => {
+                initialDb.students['stu_' + index] = { id: 'stu_' + index, name: name, submissions: {} };
+            });
+
+            let demoTask = {
+                id: 'task_' + Date.now(),
+                title: "Scenario 1: Ordering Food",
+                instruction: "Read it aloud with a happy tone and smile!",
+                roles: [
+                    { id: "r1", name: "Customer", dialog: "Excuse me, I'd like to order one serving of a shooting star!" },
+                    { id: "r2", name: "Chef", dialog: "Right away! A sweet shooting star is coming right up." }
+                ],
+                assignments: {} 
+            };
+            Object.keys(initialDb.students).forEach((sId, i) => {
+                if(i < 10) demoTask.assignments[sId] = (i % 2 === 0) ? 'Customer' : 'Chef';
+            });
+            initialDb.tasks.push(demoTask);
+            return initialDb;
+        }
+
+        let db = {};
+        let currentUser = null;
+        let roleIdCounter = 0;
+        let mediaRecorder;
+        let audioChunks = [];
+        let recordingTask = null;
+        let driverObj = null;
+
+        try { if(window.driver && window.driver.js) { driverObj = window.driver.js.driver; } } catch(e) {}
+
+        async function bootSystem() {
+            try {
+                // Fetch data from Cloud Database
+                const docSnap = await getDoc(classDocRef);
+                if (docSnap.exists()) {
+                    db = docSnap.data();
+                } else {
+                    db = generateInitialDB();
+                    await setDoc(classDocRef, db); // create first time
+                }
+                populateStudentDropdown();
+
+                // Real-time Cloud Sync Listener
+                onSnapshot(classDocRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        db = snapshot.data();
+                        
+                        // Update UI seamlessly if someone is logged in
+                        if (currentUser === 'teacher') {
+                            safeUpdateTeacherViews();
+                        } else if (currentUser) {
+                            renderStudentView();
+                        }
+                    }
+                });
+            } catch(e) {
+                console.error("Firebase Connection Error:", e);
+                alert("Failed to connect to Cloud Database. Please check your internet connection or Firebase setup.");
+            }
+        }
+
+        async function saveCache() {
+            try {
+                // Push data to Cloud
+                await setDoc(classDocRef, db);
+            } catch (e) {
+                console.error("Firebase Save Error:", e);
+                alert("Storage limit reached! Please ask the Teacher to delete old class data.");
+            }
+        }
+
+        function populateStudentDropdown() {
+            const select = document.getElementById('student-login-select');
+            select.innerHTML = "";
+            Object.values(db.students).forEach(s => {
+                select.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+            });
+        }
+
+        function addRoleField(defaultName = '', defaultDialog = '') {
+            roleIdCounter++;
+            const container = document.getElementById('dynamic-roles-container');
+            const div = document.createElement('div');
+            div.className = "role-entry bg-star-dark p-5 rounded-2xl border-2 border-star-sky/30 relative mb-4";
+            div.id = `role-entry-${roleIdCounter}`;
+            div.innerHTML = `
+                <button type="button" onclick="removeRoleField(${roleIdCounter})" class="absolute top-3 right-4 text-red-400 hover:text-red-300 text-sm font-black"><i class="fa-solid fa-xmark mr-1"></i> Delete</button>
+                <label class="block text-xs font-black text-star-moon mb-1">ROLE NAME ${container.children.length + 1}</label>
+                <input type="text" class="role-name-input w-full bg-star-night border-2 border-star-sky/50 rounded-xl p-3 text-sm text-star-light focus:outline-none mb-4 font-bold" oninput="updateRoleDropdowns()" value="${defaultName}">
+                <label class="block text-xs font-black text-star-sky mb-1">DIALOG TEXT</label>
+                <textarea rows="2" class="role-dialog-input w-full bg-star-night border-2 border-star-sky/50 rounded-xl p-3 text-sm text-star-light focus:outline-none">${defaultDialog}</textarea>
+            `;
+            container.appendChild(div);
+            updateRoleDropdowns();
+        }
+
+        function removeRoleField(id) {
+            const entry = document.getElementById(`role-entry-${id}`);
+            if(entry) entry.remove();
+            document.querySelectorAll('.role-entry').forEach((el, index) => { el.querySelector('label').innerHTML = `ROLE NAME ${index + 1}`; });
+            updateRoleDropdowns();
+        }
+
+        function launchTutorial() {
+            if(!driverObj) return;
+            if (currentUser === 'teacher') {
+                driverObj({
+                    showProgress: true, animate: true,
+                    steps: [
+                        { element: '#tour-teacher-create', popover: { title: '1. Design Roles', description: "Create roles by clicking Add Role.", side: "bottom", align: 'start' } },
+                        { element: '#tour-teacher-assign', popover: { title: '2. Auto-Assign', description: "Divide students evenly.", side: "top", align: 'start' } },
+                        { element: '#tour-teacher-publish', popover: { title: '3. Send Mission', description: "Click to send scenario.", side: "left", align: 'start' } },
+                        { element: '#tour-teacher-filter', popover: { title: '4. Filter Scenario', description: "Select task here.", side: "bottom", align: 'end' } },
+                        { element: '#tour-teacher-grading', popover: { title: '5. Give Grade', description: "Listen to audio recordings here.", side: "top", align: 'start' } }
+                    ]
+                }).drive();
+            } else {
+                driverObj({
+                    showProgress: true, animate: true,
+                    steps: [
+                        { element: '#tour-student-intro', popover: { title: 'Welcome!', description: "Here are your assigned scenarios.", side: "bottom", align: 'start' } },
+                        { element: '#student-tasks-container', popover: { title: 'Mission Box', description: "Look for the yellow box, record, and submit!", side: "top", align: 'start' } }
+                    ]
+                }).drive();
+            }
+        }
+
+        function checkAutoTutorial() {
+            if (!driverObj) return;
+            if ((currentUser === 'teacher' && db.systemData.tutorialTeacherDone) || 
+                (currentUser !== 'teacher' && db.systemData.tutorialStudentDone)) {
+                document.getElementById('btn-tutorial-trigger').classList.remove('animate-pulse');
+                return; 
+            }
+            setTimeout(() => {
+                launchTutorial();
+                if (currentUser === 'teacher') {
+                    db.systemData.tutorialTeacherDone = true;
+                    saveCache();
+                } else {
+                    db.systemData.tutorialStudentDone = true;
+                    saveCache();
+                }
+                document.getElementById('btn-tutorial-trigger').classList.remove('animate-pulse');
+            }, 800);
+        }
+
+        function loginAsStudent() {
+            try {
+                loginAs(document.getElementById('student-login-select').value);
+            } catch(e) {
+                console.error(e);
+                alert("Login Error. Please refresh.");
+            }
+        }
+
+        function promptTeacherLogin() {
+            try {
+                const pin = prompt("Please enter the Teacher PIN:");
+                if (pin === "270606") { loginAs('teacher'); } 
+                else if (pin !== null && pin !== "") { alert("Incorrect PIN! Access denied."); }
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        function loginAs(userKey) {
+            currentUser = userKey;
+            document.getElementById('gate-screen').classList.add('hidden');
+            document.getElementById('main-interface').classList.remove('hidden');
+
+            if(userKey === 'teacher') {
+                document.getElementById('dashboard-teacher').classList.remove('hidden');
+                document.getElementById('dashboard-student').classList.add('hidden');
+                document.getElementById('nav-user-indicator').innerHTML = `<i class="fa-solid fa-chalkboard-user mr-1"></i> Teacher Dashboard`;
+                renderTeacherView();
+                checkAutoTutorial();
+            } else {
+                document.getElementById('dashboard-student').classList.remove('hidden');
+                document.getElementById('dashboard-teacher').classList.add('hidden');
+                document.getElementById('nav-user-indicator').innerText = `Hi, ${db.students[userKey].name}`;
+                renderStudentView();
+                checkAutoTutorial();
+            }
+        }
+
+        async function toggleRecording(taskId, role) {
+            const btn = document.getElementById(`btn-record-${taskId}`);
+            if (recordingTask === taskId) {
+                if(mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+                recordingTask = null;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Processing...`;
+                btn.className = "bg-star-moon text-star-dark font-black text-xs py-3 px-5 rounded-xl transition-all shadow-md";
+            } else {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.addEventListener("dataavailable", event => audioChunks.push(event.data));
+                    mediaRecorder.addEventListener("stop", () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const reader = new FileReader();
+                        reader.readAsDataURL(audioBlob);
+                        reader.onloadend = () => { saveSubmission(taskId, role, reader.result); };
+                        stream.getTracks().forEach(track => track.stop());
+                    });
+                    mediaRecorder.start();
+                    recordingTask = taskId;
+                    btn.innerHTML = `<i class="fa-solid fa-stop mr-2"></i> Stop Recording`;
+                    btn.className = "bg-red-500 text-white recording-pulse font-black text-xs py-3 px-5 rounded-xl transition-all shadow-md";
+                } catch (e) {
+                    alert("Microphone access denied. You can still use the 'Upload File' option.");
+                }
+            }
+        }
+
+        function handleFileUpload(event, taskId, role) {
+            const file = event.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onloadend = () => { saveSubmission(taskId, role, reader.result); };
+            }
+        }
+
+        function saveSubmission(taskId, role, base64Audio) {
+            db.students[currentUser].submissions[taskId] = { status: 'submitted', score: 0, feedback: '', audioType: role, audioData: base64Audio };
+            saveCache();
+            renderStudentView(); // Update UI immediately before cloud sync hits
+            alert(`Voice recorded and successfully sent to the cloud!`);
+        }
+
+        function renderStudentView() {
+            const stu = db.students[currentUser];
+            const container = document.getElementById('student-tasks-container');
+            const noTaskAlert = document.getElementById('no-task-alert');
+            
+            container.innerHTML = "";
+            let taskCount = 0;
+
+            db.tasks.forEach(task => {
+                let myRole = task.assignments[currentUser];
+                if(myRole) {
+                    taskCount++;
+                    let sub = stu.submissions[task.id];
+                    let isSubmitted = sub && (sub.status === 'submitted' || sub.status === 'graded');
+                    let isGraded = sub && sub.status === 'graded';
+                    
+                    let rolesHtml = "";
+                    task.roles.forEach(r => {
+                        let isMyRole = (r.name === myRole);
+                        let style = isMyRole ? 'bg-star-moon/10 border-4 border-star-moon opacity-100 shadow-lg' : 'bg-star-dark border-2 border-star-night opacity-60';
+                        let badgeColor = isMyRole ? 'bg-star-moon text-star-dark' : 'bg-star-night text-star-sky';
+                        let safeDialog = r.dialog.replace(/"/g, "&quot;");
+                        
+                        rolesHtml += `
+                            <div class="p-5 rounded-2xl flex items-start gap-4 transition-all ${style}">
+                                <span class="${badgeColor} font-black text-xs px-3 py-1.5 rounded-xl tracking-wider uppercase">${r.name}</span>
+                                <p class="flex-1 text-[15px] text-star-light font-bold leading-relaxed">"${r.dialog}"</p>
+                                <button type="button" onclick="playDialogAudio(this)" data-dialog="${safeDialog}" class="text-star-moon hover:text-white bg-star-night p-3 rounded-xl text-sm shadow hover:bg-star-sky transition-all"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                        `;
+                    });
+
+                    let subStatusHtml = `<span class="text-xs font-bold text-star-sky bg-star-sky/10 px-3 py-1.5 rounded-lg border border-star-sky/30">Not Submitted</span>`;
+                    let subBtnHtml = '';
+                    if(isGraded) {
+                        subStatusHtml = `<span class="text-xs font-black text-white bg-green-500 px-3 py-1.5 rounded-lg"> Graded: ${sub.score} | Note: "${sub.feedback}"</span>`;
+                        subBtnHtml = `<button type="button" disabled class="bg-star-night text-star-sky font-bold text-sm py-3 px-6 rounded-xl cursor-not-allowed">Grading Done</button>`;
+                    } else {
+                        if (isSubmitted) subStatusHtml = `<span class="text-xs font-bold text-star-dark bg-star-moon px-3 py-1.5 rounded-lg shadow-md"> Sent to Teacher</span>`;
+                        subBtnHtml = `
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <button type="button" id="btn-record-${task.id}" onclick="toggleRecording('${task.id}', '${myRole}')" class="bg-star-moon hover:bg-yellow-400 text-star-dark font-black text-xs py-3 px-5 rounded-xl shadow-md">
+                                    <i class="fa-solid fa-microphone mr-1"></i> ${isSubmitted ? 'Re-record Mic' : 'Record Mic'}
+                                </button>
+                                <label class="bg-star-sky hover:bg-blue-400 text-star-dark font-black text-xs py-3 px-5 rounded-xl cursor-pointer shadow-md text-center">
+                                    <i class="fa-solid fa-upload mr-1"></i> Upload File
+                                    <input type="file" accept="audio/*" class="hidden" onchange="handleFileUpload(event, '${task.id}', '${myRole}')">
+                                </label>
+                            </div>`;
+                    }
+
+                    container.innerHTML += `
+                        <div class="bg-star-night p-8 rounded-[2rem] border-4 border-star-sky/30 shadow-xl space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 border-b-2 border-star-sky/20 pb-4">
+                                <div>
+                                    <h3 class="text-2xl font-black text-star-moon">${task.title}</h3>
+                                    <p class="text-sm text-star-sky font-bold mt-1.5 bg-star-dark/50 inline-block px-3 py-1 rounded-lg"><i class="fa-solid fa-circle-info mr-1 text-star-moon"></i> ${task.instruction}</p>
+                                </div>
+                                <span class="bg-star-moon border-2 border-yellow-300 px-4 py-2 rounded-xl text-sm font-black text-star-dark shadow-md whitespace-nowrap">
+                                    YOUR ROLE: ${myRole.toUpperCase()}
+                                </span>
+                            </div>
+                            <div class="space-y-4 pt-2">${rolesHtml}</div>
+                            <div class="bg-star-dark/50 p-5 rounded-2xl border-2 border-star-sky/20 flex flex-col sm:flex-row justify-between items-center gap-4 mt-6">
+                                ${subBtnHtml}
+                                ${subStatusHtml}
+                            </div>
+                        </div>`;
+                }
+            });
+
+            if(taskCount === 0) noTaskAlert.classList.remove('hidden');
+            else noTaskAlert.classList.add('hidden');
+        }
+
+        function updateRoleDropdowns() {
+            const roleInputs = document.querySelectorAll('.role-name-input');
+            let roles = [];
+            roleInputs.forEach(input => { let val = input.value.trim(); if(val) roles.push(val); });
+            if(roles.length === 0) roles.push("None");
+
+            document.querySelectorAll('.role-sel-dynamic').forEach(sel => {
+                let currentVal = sel.value;
+                sel.innerHTML = "";
+                roles.forEach(r => {
+                    let selected = (r === currentVal) ? "selected" : "";
+                    sel.innerHTML += `<option value="${r}" ${selected}>${r}</option>`;
+                });
+            });
+        }
+
+        // INITIAL RENDER FOR TEACHER (SETS UP INPUTS)
+        function renderTeacherView() {
+            const container = document.getElementById('dynamic-roles-container');
+            if(container.children.length === 0) {
+                addRoleField('Customer', 'Excuse me, could I have the menu please?');
+                addRoleField('Waiter', 'Certainly, sir! Here is the menu.');
+            }
+
+            const assignList = document.getElementById('teacher-student-assign-list');
+            assignList.innerHTML = "";
+            Object.values(db.students).forEach(s => {
+                assignList.innerHTML += `
+                    <div class="flex items-center justify-between bg-star-night p-3 rounded-xl border-2 border-star-sky/20 hover:border-star-moon/50 transition-all">
+                        <label class="flex items-center gap-3 cursor-pointer w-full">
+                            <input type="checkbox" class="stu-assign-checkbox w-4 h-4 accent-star-moon cursor-pointer" value="${s.id}">
+                            <span class="text-sm text-star-light font-bold truncate">${s.name}</span>
+                        </label>
+                        <select id="role-sel-${s.id}" class="role-sel-dynamic bg-star-dark border-2 border-star-sky/40 text-xs font-bold text-star-moon rounded-lg p-1.5 ml-2 focus:outline-none w-28 shadow-inner"></select>
+                    </div>`;
+            });
+            updateRoleDropdowns();
+
+            const gradeFilter = document.getElementById('grade-task-filter');
+            gradeFilter.innerHTML = `<option value="">-- Select Scenario Title --</option>`;
+            db.tasks.forEach(t => { gradeFilter.innerHTML += `<option value="${t.id}">${t.title}</option>`; });
+
+            safeUpdateTeacherViews();
+        }
+
+        // SAFE UPDATE (Prevents erasing teacher's current typing inputs)
+        function safeUpdateTeacherViews() {
+            const taskList = document.getElementById('teacher-task-list');
+            if(taskList) {
+                taskList.innerHTML = "";
+                db.tasks.slice().reverse().forEach(t => {
+                    let assignedCount = Object.keys(t.assignments).length;
+                    taskList.innerHTML += `
+                        <div class="bg-star-dark p-4 rounded-2xl border-2 border-star-sky/30 text-sm">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-black text-star-moon">${t.title}</span>
+                                <span class="bg-star-sky/20 border border-star-sky/50 px-2 py-1 rounded-lg text-xs font-bold text-star-sky">${assignedCount} Students</span>
+                            </div>
+                            <p class="text-star-light/80 font-medium truncate mb-2">${t.instruction}</p>
+                            <div class="flex gap-2 flex-wrap mt-2">
+                                ${t.roles.map(r => `<span class="bg-star-night text-star-moon px-2 py-1 rounded-lg border border-star-sky/30 text-[10px] font-bold uppercase">${r.name}</span>`).join('')}
+                            </div>
+                        </div>`;
+                });
+            }
+            renderGradingTable();
+        }
+
+        function autoAssignStudents() {
+            const roleInputs = document.querySelectorAll('.role-name-input');
+            let availableRoles = [];
+            roleInputs.forEach(input => { let rName = input.value.trim(); if(rName) availableRoles.push(rName); });
+            if(availableRoles.length === 0) return alert("Please create at least 1 role first!");
+
+            let roleIdx = 0;
+            document.querySelectorAll('.stu-assign-checkbox').forEach(cb => {
+                cb.checked = true;
+                document.getElementById(`role-sel-${cb.value}`).value = availableRoles[roleIdx % availableRoles.length];
+                roleIdx++;
+            });
+        }
+
+        function clearAssignments() { document.querySelectorAll('.stu-assign-checkbox').forEach(cb => cb.checked = false); }
+
+        function createNewTask() {
+            let title = document.getElementById('tea-task-title').value.trim();
+            let inst = document.getElementById('tea-task-instruction').value.trim();
+            
+            if(!title) { alert("Task title cannot be empty!"); return; }
+
+            let roleArray = [];
+            document.querySelectorAll('.role-entry').forEach((entry, idx) => {
+                let rName = entry.querySelector('.role-name-input').value.trim() || `Role ${idx+1}`;
+                let rDialog = entry.querySelector('.role-dialog-input').value.trim() || `...`;
+                roleArray.push({ id: `r${idx}`, name: rName, dialog: rDialog });
+            });
+
+            if(roleArray.length === 0) { alert("The task must have at least one role."); return; }
+
+            let assignedObj = {};
+            document.querySelectorAll('.stu-assign-checkbox:checked').forEach(cb => {
+                assignedObj[cb.value] = document.getElementById(`role-sel-${cb.value}`).value;
+            });
+
+            if(Object.keys(assignedObj).length === 0) { alert("Check at least 1 student!"); return; }
+
+            db.tasks.push({ id: 'task_' + Date.now(), title: title, instruction: inst, roles: roleArray, assignments: assignedObj });
+            saveCache();
+            
+            document.getElementById('tea-task-title').value = '';
+            document.getElementById('tea-task-instruction').value = '';
+            document.getElementById('dynamic-roles-container').innerHTML = ''; 
+            clearAssignments();
+            
+            // Re-render full view to update dropdowns
+            renderTeacherView(); 
+            alert("Mission successfully pushed to the Cloud!");
+        }
+
+        function renderGradingTable() {
+            const taskId = document.getElementById('grade-task-filter').value;
+            const tbody = document.getElementById('teacher-grading-tbody');
+            if(!tbody) return;
+            tbody.innerHTML = "";
+
+            if(!taskId) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-12 text-star-sky font-bold text-lg">Select a task title above to start grading.</td></tr>`;
+                return;
+            }
+
+            const task = db.tasks.find(t => t.id === taskId);
+            
+            Object.keys(task.assignments).forEach(sId => {
+                const stu = db.students[sId];
+                const assignedRoleName = task.assignments[sId];
+                const sub = stu.submissions[taskId];
+
+                let statusHtml = `<span class="bg-star-dark/50 text-star-sky/50 font-bold px-3 py-1.5 rounded-lg text-xs">Not Submitted</span>`;
+                let gradeInputs = `<input type="number" id="sc-${sId}" class="w-14 bg-star-dark border-2 border-star-night rounded-xl p-2 text-center text-xs text-white" disabled>`;
+                let feedbackInput = `<input type="text" id="fb-${sId}" class="w-full bg-star-dark border-2 border-star-night rounded-xl p-2 text-xs text-white" disabled>`;
+                let actionBtn = `<button type="button" disabled class="bg-star-night text-star-sky text-[10px] font-bold px-3 py-1.5 rounded-xl cursor-not-allowed">Waiting</button>`;
+
+                if(sub) {
+                    if(sub.status === 'submitted') {
+                        if(sub.audioData) {
+                            statusHtml = `<audio controls src="${sub.audioData}" class="h-8 w-40"></audio>`;
+                        } else {
+                            let rData = task.roles.find(r => r.name === sub.audioType);
+                            let safeDialog = (rData ? rData.dialog : '').replace(/"/g, "&quot;");
+                            statusHtml = `<button type="button" onclick="playDialogAudio(this)" data-dialog="${safeDialog}" class="bg-star-sky hover:bg-blue-400 text-star-dark font-black px-3 py-1.5 rounded-xl text-xs"><i class="fa-solid fa-play mr-1"></i> Play Fallback Audio</button>`;
+                        }
+                        
+                        gradeInputs = `<input type="number" id="sc-${sId}" class="w-14 bg-star-dark border-2 border-star-sky/50 rounded-xl p-2 text-center font-black text-star-moon text-sm focus:outline-none focus:border-star-moon" value="85" min="0" max="100">`;
+                        feedbackInput = `<input type="text" id="fb-${sId}" class="w-full bg-star-dark border-2 border-star-sky/50 rounded-xl p-2 text-xs text-star-light focus:outline-none focus:border-star-moon" placeholder="Add note...">`;
+                        actionBtn = `<button type="button" onclick="submitGrade('${taskId}', '${sId}')" class="bg-star-moon hover:bg-yellow-400 text-star-dark text-[10px] font-bold px-3 py-1.5 rounded-xl">Done</button>`;
+                    } else if (sub.status === 'graded') {
+                        statusHtml = `<span class="bg-green-500/20 text-green-400 border border-green-500/50 px-3 py-1.5 rounded-lg text-xs font-bold">Graded</span>`;
+                        gradeInputs = `<span class="text-sm font-black text-star-moon">${sub.score}</span>`;
+                        feedbackInput = `<span class="text-xs text-star-sky font-medium italic">"${sub.feedback}"</span>`;
+                        actionBtn = `<span class="text-[10px] text-green-400 font-black"><i class="fa-solid fa-check mr-1"></i> OK</span>`;
+                    }
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-star-dark/40 transition-all">
+                        <td class="py-3 px-4 font-black text-star-light text-xs">${stu.name}</td>
+                        <td class="py-3 px-2"><span class="bg-star-dark border-2 border-star-sky/30 px-2 py-1 rounded-lg text-[10px] font-bold text-star-moon">${assignedRoleName}</span></td>
+                        <td class="py-3 px-2">${statusHtml}</td>
+                        <td class="py-3 px-2">${gradeInputs}</td>
+                        <td class="py-3 px-2">${feedbackInput}</td>
+                        <td class="py-3 px-4 text-right">${actionBtn}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function submitGrade(taskId, stuId) {
+            let stu = db.students[stuId];
+            stu.submissions[taskId].status = 'graded';
+            stu.submissions[taskId].score = parseInt(document.getElementById(`sc-${stuId}`).value) || 0;
+            stu.submissions[taskId].feedback = document.getElementById(`fb-${stuId}`).value;
+            saveCache();
+        }
+
+        function logout() {
+            if(mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+            currentUser = null;
+            document.getElementById('main-interface').classList.add('hidden');
+            document.getElementById('gate-screen').classList.remove('hidden');
+            // Don't re-fetch from Firebase, just update dropdown
+            populateStudentDropdown();
+        }
+
+        function resetSystemData() {
+            if(confirm("Delete all class data and tasks FROM THE CLOUD? (This clears all audio storage)")) {
+                db = generateInitialDB();
+                saveCache();
+                alert("Cloud Database has been wiped clean.");
+            }
+        }
+
+        // Initialize App
+        window.onload = bootSystem;
+    </script>
+</body>
+</html>
